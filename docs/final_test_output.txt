@@ -1,4 +1,4 @@
-Final source verification on2026-10-22
+Final source verification
 Command: python -m unittest discover -s tests -v
 
 test_cancel_has_no_inventory_effect (test_pos.PosTests.test_cancel_has_no_inventory_effect) ... ok
@@ -19,8 +19,11 @@ test_thirty_day_boundary (test_pos.PosTests.test_thirty_day_boundary) ... ok
 test_token_conflict (test_pos.PosTests.test_token_conflict) ... ok
 test_underpayment_has_no_effect (test_pos.PosTests.test_underpayment_has_no_effect) ... ok
 test_unknown_item (test_pos.PosTests.test_unknown_item) ... ok
+test_recorded_cli_commands_show_line_details_and_same_change (test_refinements.RefinementTests.test_recorded_cli_commands_show_line_details_and_same_change) ... ok
+test_same_sale_token_cannot_pay_a_different_sale_with_same_contents (test_refinements.RefinementTests.test_same_sale_token_cannot_pay_a_different_sale_with_same_contents) ... ok
+test_second_return_line_write_failure_rolls_back_every_change (test_refinements.RefinementTests.test_second_return_line_write_failure_rolls_back_every_change) ... ok
 
 ----------------------------------------------------------------------
-Ran 18 tests in 0.055s
+Ran 21 tests in 0.080s
 
 OK

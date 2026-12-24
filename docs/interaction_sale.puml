@@ -2,21 +2,21 @@
 participant ":CashierUI" as UI
 participant ":PosController" as C
 participant ":Sale" as S
-participant ":SQLiteRepository" as R
-UI -> C: enter_item(sku, qty)
-C -> R: product(sku)
-R --> C: ProductDescription
-C -> S: add(product, qty)
-UI -> C: end_sale()
-C -> S: read total; set state ENDED
+
 UI -> C: make_cash_payment(amount, token)
-C -> R: BEGIN IMMEDIATE; check token
-alt exact replay
-R --> C: stored receipt
-else first request
-C -> R: save sale, payment and lines
-C -> R: decrease stock; save token receipt
-C -> R: COMMIT
+opt sale.state is ENDED
+  C -> C: _atomic(token, fingerprint, save)
+  C -> S: total
+  C -> C: save(db)
 end
+C -> S: state = PAID
 C --> UI: receipt and change
+note over C
+  Inside _atomic: BEGIN IMMEDIATE, read operations by token, COMMIT;
+  on any error ROLLBACK.  save(db) is a local closure that writes
+  through SQLiteRepository.db.
+  Fingerprint = [sale, sale.sale_id, sorted line quantities/prices,
+  tendered]. Another Sale cannot reuse the token.
+  An already-PAID exact replay returns its stored receipt first.
+end note
 @enduml

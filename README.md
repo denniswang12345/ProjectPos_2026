@@ -2,7 +2,7 @@
 
 A small cash POS for the Software Engineering Practice assignment.
 
-Author: Wang Hao (汪浩). One actual contributor; no group collaboration is claimed.
+Author: Wang Hao (汪浩). Individual project.
 Repository: https://github.com/denniswang12345/ProjectPos_2026
 
 ## Run
@@ -51,12 +51,13 @@ Other commands: `find RECEIPT_ID`, `cancel`, `quit`. Product identifiers are MIL
 ## Files
 
 - `pos.py`: complete application and isolated demo
-- `tests/test_pos.py`: 18 invariant and scenario tests
-- `docs/*.puml`: editable PlantUML source for eight UML views
+- `tests/test_pos.py`: core invariant and scenario tests
+- `tests/test_refinements.py`: console, rollback and retry regressions (21 tests total)
+- `docs/*.puml`: editable PlantUML source for nine UML views
 - `docs/*.png`: rendered UML diagrams and actual console transcript image
 - `submission/`: final report, slides and quiz answers
 - `GIT_COMMAND_HISTORY.txt`: original PowerShell remote-workflow transcript
-- `docs/screenshots/`: original student-captured execution and GitHub evidence
+- `docs/screenshots/`: execution and GitHub evidence captured during the recorded demonstration
 - `VIDEO_URL.txt`: recorded presentation and repository links
 
 ## Recorded presentation
@@ -65,8 +66,14 @@ https://www.bilibili.com/video/BV1xgnp64E3X/
 
 The final report contains the video URL and eight original execution and Git evidence screenshots. The personal development branch is retained after merging into main. The agile plan and ideal burndown are planning artifacts; no historical daily sprint measurements or group meetings are claimed.
 
-## Recorded presentation
+Archive contents: this source archive includes source, tests and UML. The final report, slide deck, quizzes and original screenshots are supplied separately in the complete submission package.
 
-https://www.bilibili.com/video/BV1xgnp64E3X/
+## Current version
 
-The final report contains the video URL and eight original execution and Git evidence screenshots. The personal development branch is retained after merging into main. The agile plan and ideal burndown are planning artifacts; no historical daily sprint measurements or group meetings are claimed.
+After each add the console shows the SKU, description, quantity, unit price, line
+subtotal and running total. `total` ends item entry and `pay` completes the cash sale.
+The final test suite has 21 tests, including console line details, rollback after a
+failed second return line, and rejection of a token reused for another sale.
+
+The recorded video shows the earlier 18-test demonstration. The report and the final
+slide deck describe the current version and its 21-test verification.

@@ -1,53 +1,55 @@
 @startuml
 class PosController {
-repo: SQLiteRepository
-current_sale: Sale
-make_new_sale()
-enter_item(sku,count)
-end_sale()
-make_cash_payment(amount,token)
-find_sale(id)
-complete_return(id,items,token)
+  - repo: SQLiteRepository
+  - current_sale: Sale | None
+  + make_new_sale()
+  + enter_item(sku, count)
+  + end_sale()
+  + make_cash_payment(amount, token)
+  + find_sale(id)
+  + complete_return(id, items, token)
+  - _atomic(token, fingerprint, action)
 }
 class Sale {
-lines: dict
-state: str
-add(product,count)
-total: int
+  + sale_id: str
+  + lines: dict
+  + state: OPEN | ENDED | PAID
+  + add(product, count)
+  + total: int
 }
 class SalesLineItem {
-product: ProductDescription
-quantity: int
-subtotal: int
+  + product: ProductDescription
+  + quantity: int
+  + subtotal: int
 }
 class ProductDescription {
-sku: str
-description: str
-price_cents: int
+  + sku: str
+  + description: str
+  + price_cents: int
 }
 class Return {
-original_sale_id: str
-lines: list
-total: int
+  + original_sale_id: str
+  + lines: list[ReturnLineItem]
+  + total: int
 }
 class ReturnLineItem {
-sku: str
-quantity: int
-original_price_cents: int
-restock: bool
-subtotal: int
+  + sku: str
+  + quantity: int
+  + original_price_cents: int
+  + restock: bool
+  + subtotal: int
 }
 class SQLiteRepository {
-db: Connection
-seed()
-catalog()
-product(sku)
-close()
+  + db: sqlite3.Connection
+  + seed()
+  + catalog()
+  + product(sku)
+  + close()
 }
-PosController "1" --> "0..1" Sale
-PosController "1" --> "1" SQLiteRepository
-PosController ..> Return : creates
-Sale "1" *-- "0..*" SalesLineItem
-SalesLineItem "*" --> "1" ProductDescription
-Return "1" *-- "1..*" ReturnLineItem
+PosController "1" --> "0..1" Sale : uses
+PosController "1" --> "1" SQLiteRepository : uses
+PosController ..> Return : «creates»
+Sale "1" *-- "0..*" SalesLineItem : owns
+SalesLineItem "*" --> "1" ProductDescription : uses
+Return "1" *-- "1..*" ReturnLineItem : owns
 @enduml

@@ -70,11 +70,11 @@ class PosTests(unittest.TestCase):
         self.pos.make_new_sale()
         with self.assertRaises(PosError): self.pos.end_sale()
     def test_persistence_after_reopen(self):
-        import tempfile,os
-        with tempfile.TemporaryDirectory(dir=os.getcwd()) as directory:
-            path=os.path.join(directory,'test.db'); repo=SQLiteRepository(path); repo.seed(); pos=PosController(repo)
-            pos.make_new_sale(); pos.enter_item('MILK',1); pos.end_sale(); receipt=pos.make_cash_payment('10','p'); repo.close()
-            repo=SQLiteRepository(path); self.assertEqual(PosController(repo).find_sale(receipt['id'])['total'],'6.50'); repo.close()
+        import os,uuid
+        path=os.path.join(os.getcwd(),'persistence_'+uuid.uuid4().hex+'.db')
+        self.addCleanup(lambda: os.path.exists(path) and os.remove(path))
+        repo=SQLiteRepository(path); repo.seed(); pos=PosController(repo)
+        pos.make_new_sale(); pos.enter_item('MILK',1); pos.end_sale(); receipt=pos.make_cash_payment('10','p'); repo.close()
+        repo=SQLiteRepository(path); self.assertEqual(PosController(repo).find_sale(receipt['id'])['total'],'6.50'); repo.close()
 
 if __name__=='__main__': unittest.main()
-

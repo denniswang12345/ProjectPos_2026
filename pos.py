@@ -1,5 +1,5 @@
 """Small cash POS. Python 3.10+, standard library only."""
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date
 from decimal import Decimal, InvalidOperation
 import json
@@ -44,6 +44,7 @@ class SalesLineItem:
 class Sale:
     lines: dict
     state: str = 'OPEN'
+    sale_id: str = field(default_factory=lambda: 'S-' + uuid.uuid4().hex[:12])
     @property
     def total(self):
         return sum(line.subtotal for line in self.lines.values())
@@ -142,7 +143,7 @@ class PosController:
         if not sale or sale.state not in ('ENDED','PAID'):
             raise PosError('End the sale before payment.')
         paid = money(tendered)
-        fingerprint = json.dumps(['sale',[(k,v.quantity,v.product.price_cents) for k,v in sorted(sale.lines.items())],paid])
+        fingerprint = json.dumps(['sale', sale.sale_id, [(k,v.quantity,v.product.price_cents) for k,v in sorted(sale.lines.items())], paid])
         if sale.state == 'PAID':
             previous = self.repo.db.execute('SELECT fingerprint,receipt FROM operations WHERE token=?',(token,)).fetchone()
             if previous and previous[0] == fingerprint:
@@ -151,7 +152,7 @@ class PosController:
         def save(db):
             if paid < sale.total:
                 raise PosError('Insufficient cash tendered.')
-            sale_id = 'S-' + uuid.uuid4().hex[:12]
+            sale_id = sale.sale_id
             db.execute('INSERT INTO sales VALUES(?,?,?,?)',(sale_id,self.today().isoformat(),sale.total,paid))
             for line in sale.lines.values():
                 changed = db.execute('UPDATE products SET stock=stock-? WHERE sku=? AND stock>=?',(line.quantity,line.product.sku,line.quantity)).rowcount
@@ -204,6 +205,15 @@ class PosController:
             return {'type':'RETURN','id':return_id,'original_sale':sale_id,'date':self.today().isoformat(),'cash_refund':fmt(transaction.total),'lines':[{'sku':x.sku,'qty':x.quantity,'unit_price':fmt(x.original_price_cents),'restock':x.restock} for x in lines]}
         return self._atomic(token,fingerprint,save)
 
+def print_basket(sale):
+    """Present recorded lines without changing the checkout state."""
+    print(f'{"SKU":<10} {"Description":<20} {"Qty":>4} {"Unit price":>12} {"Subtotal":>12}')
+    for line in sale.lines.values():
+        print(f'{line.product.sku:<10} {line.product.description:<20} {line.quantity:>4} '
+              f'{fmt(line.product.price_cents):>12} {fmt(line.subtotal):>12}')
+    print('Running total', fmt(sale.total))
+
+
 def print_receipt(receipt):
     print(json.dumps(receipt,indent=2,ensure_ascii=False))
 
@@ -235,8 +245,12 @@ def interactive(path):
             elif cmd=='catalog':
                 for sku,name,price,stock in repo.catalog(): print(sku,name,fmt(price),'stock',stock)
             elif cmd=='new': pos.make_new_sale(); print('Sale started')
-            elif cmd=='add' and len(parts)==3: print('Running total',fmt(pos.enter_item(parts[1].upper(),int(parts[2]))))
-            elif cmd=='total': print('Total',fmt(pos.end_sale()))
+            elif cmd=='add' and len(parts)==3:
+                pos.enter_item(parts[1].upper(),int(parts[2]))
+                print_basket(pos.current_sale)
+            elif cmd=='total':
+                print('Total',fmt(pos.end_sale()))
+                print('Item entry ended. Use pay AMOUNT, or cancel to start again.')
             elif cmd=='pay' and len(parts)==2: print_receipt(pos.make_cash_payment(parts[1],uuid.uuid4().hex))
             elif cmd=='cancel': pos.cancel_sale(); print('Cancelled')
             elif cmd=='find' and len(parts)==2: print_receipt(pos.find_sale(parts[1]))

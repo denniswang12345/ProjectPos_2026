@@ -1,0 +1,26 @@
+@startuml
+participant ":CashierUI" as UI
+participant ":PosController" as C
+participant ":Sale" as S
+participant ":SQLiteRepository" as R
+
+UI -> C: make_new_sale()
+C -> S: «create» Sale({})
+loop for each product until item entry ends
+  UI -> C: enter_item(sku, count)
+  C -> R: product(sku)
+  R --> C: ProductDescription
+  C -> S: add(product, count)
+  S -> S: «create» SalesLineItem (first occurrence)
+  S --> C: total
+  C --> UI: running total
+end
+UI -> C: end_sale()
+C -> S: state = ENDED
+S --> C: total
+C --> UI: total
+note bottom
+  The console reads the current Sale's line details for display.
+  Payment continues in the cash-payment interaction.
+end note
+@enduml

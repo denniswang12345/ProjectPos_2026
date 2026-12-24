@@ -5,8 +5,8 @@ Scan BREAD x1: 21.00
 Total: 21.00
 {
   "type": "SALE",
-  "id": "S-61a88f2ef0aa",
-  "date": "2026-10-19",
+  "id": "S-ce4489d2b183",
+  "date": "2026-12-24",
   "total": "21.00",
   "cash": "30.00",
   "change": "9.00",
@@ -26,9 +26,9 @@ Total: 21.00
 Stock after sale [('APPLE', 'Apple pack', 1200, 10), ('BREAD', 'Bread', 800, 14), ('MILK', 'Milk 1L', 650, 18)]
 {
   "type": "RETURN",
-  "id": "R-05d4d5aca2e0",
-  "original_sale": "S-61a88f2ef0aa",
-  "date": "2026-10-19",
+  "id": "R-42c848c07b01",
+  "original_sale": "S-ce4489d2b183",
+  "date": "2026-12-24",
   "cash_refund": "6.50",
   "lines": [
     {
